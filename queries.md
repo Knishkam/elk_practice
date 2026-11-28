@@ -664,6 +664,58 @@ PUT _cluster/settings
 }
 
 
+POST _ingest/pipeline/_simulate
+{
+  "pipeline": {
+    "processors": [
+      { "grok": {
+          "field": "message",
+          "patterns": ["%{TIMESTAMP_ISO8601:ts} \\[%{WORD:service}\\] %{LOGLEVEL:level} status=%{NUMBER:status_code:int} %{GREEDYDATA:msg}"]
+      } },
+      { "date": { "field": "ts", "formats": ["yyyy-MM-dd HH:mm:ss"], "target_field": "@timestamp" } },
+      { "remove": { "field": "ts" } }
+    ]
+  },
+  "docs": [
+    { "_source": { "message": "2026-11-03 10:31:00 [auth] WARN status=429 slow response" } }
+  ]
+}
+
+PUT _ingest/pipeline/app_logs_pipeline
+{
+  "processors": [
+    { "grok": { "field": "message", "patterns": ["%{TIMESTAMP_ISO8601:ts} \\[%{WORD:service}\\] %{LOGLEVEL:level} status=%{NUMBER:status_code:int} %{GREEDYDATA:msg}"] } },
+    { "date": { "field": "ts", "formats": ["yyyy-MM-dd HH:mm:ss"], "target_field": "@timestamp" } },
+    { "remove": { "field": "ts" } }
+  ]
+}
+
+POST ingest/_doc?pipeline=app_logs_pipeline
+{"message": "2026-11-03 10:32:00 [payment] ERROR status=500 gateway timeout"}
+
+
+GET ingest/_search
+
+DELETE ingest
+DELETE _ingest/pipeline/app_logs_pipeline
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
