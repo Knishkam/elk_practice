@@ -95,3 +95,16 @@ Roll Over::- Once log is full or reached max set no then automatically it will c
 Diff between normal and stream data :-  Stream data - It is for time series logs in which we write only name and hidden backing indices are coming and getting automatically roll over.
                                     :- Normal - Normal indicies are single indices and updation/edit gets easy because we can do it manually.
 
+
+
+Processors (Why order matter ?):- Because if timestamp will be come first then it will search ts , and because it will not found so ingestion pipe line will be broked.
+
+\\ (use of this):- it gives the literal meaning . eg for service we use this in grok pattern.
+
+_stimulate :: For dry run we use this means kind of sandbox , nothing will be saved just to check how it will work .
+
+
+use of on_failure :- Because of this nothing will be lost , like when in production , if suppose any data lost because of mismatch in grok then it will be saved here so none data will be lost.
+
+Ingestpipeline vs Logstash ::- when data is coming from kafka , mongo db etc then we use logstash, and if it is coming beats or from python then we use ingestpipeline because load on ram will be less and it works with in the elasticsearch so it is more useful in this case.
+
