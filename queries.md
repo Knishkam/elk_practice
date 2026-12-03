@@ -700,6 +700,45 @@ DELETE ingest
 DELETE _ingest/pipeline/app_logs_pipeline
 
 
+POST demo_v1/_doc
+{ "level": "ERROR", "status_code": "500", "msg": "gateway timeout" }
+
+get demo_v1/_mapping
+
+
+PUT demo_v2
+{
+  "mappings": {
+    "properties": {
+      "level": { "type": "keyword"},
+      "status_code": {"type": "integer"},
+      "msg" : {"type": "text"}
+      }
+  }
+}
+
+
+GET demo_v2
+
+
+POST _reindex
+{
+  "source": {"index": "demo_v1"},
+  "dest": {"index": "demo_v2"}
+}
+
+
+
+POST _aliases
+{
+  "actions": [
+    {
+      "add": { "index": "demo_v2", "alias": "demo"}
+    }]
+}
+
+
+DELETE demo_v1,demo_v2
 
 
 
