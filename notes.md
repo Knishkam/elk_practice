@@ -108,3 +108,14 @@ use of on_failure :- Because of this nothing will be lost , like when in product
 
 Ingestpipeline vs Logstash ::- when data is coming from kafka , mongo db etc then we use logstash, and if it is coming beats or from python then we use ingestpipeline because load on ram will be less and it works with in the elasticsearch so it is more useful in this case.
 
+
+Component Template:
+
+If certain mappings (such as @timestamp, level, or service) or index settings (such as number_of_shards or number_of_replicas) are shared across multiple index templates, define them once inside a Component Template (PUT _component_template/<name>) instead of repeating them everywhere.
+
+An Index Template (PUT _index_template/<name>) then combines them using composed_of: ["<comp_1>", "<comp_2>"].
+
+Merging & Overrides: Multiple component templates in composed_of are merged together when applied. If two component templates define the same setting or field, they do not automatically fail just for being listed together—later entries in composed_of or merge behavior determine precedence, though incompatible mapping types or invalid settings can cause errors.
+
+Priority: priority belongs on the Index Template (not on individual component templates) and determines which matching index template takes precedence when a new index matches multiple templates.
+
