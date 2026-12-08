@@ -821,6 +821,67 @@ DELETE demo_shards
 
 
 
+---component template---
+PUT _component_template/cmp_common_mappings
+{
+  "template": {
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "level":   { "type": "keyword" },
+        "service": { "type": "keyword" }
+      }
+    }
+  }
+}
+
+PUT _component_template/cmp_common_mappings
+{
+  "template": {
+    "mappings": {
+      "properties": {
+        "@timestamp": {"type": "date"},
+        "level": {"type": "keyword"},
+        "service": {"type": "keyword"}
+      }
+    }
+}  }
+
+PUT _component_template/cmp_small_settings
+{
+  "template": {
+    "settings": { "number_of_shards": 1, "number_of_replicas": 0 }
+  }
+}
+
+
+
+
+
+PUT _index_template/cmp_demo_template
+{
+  "index_patterns": ["cmp-demo-*"],
+  "composed_of": ["cmp_common_mappings", "cmp_small_settings"],
+  "priority": 200
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
