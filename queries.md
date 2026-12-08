@@ -791,6 +791,32 @@ GET demo_backup/_search
 
 
 
+GET _cluster/health
+GET _cat/nodes?v
+GET _cat/shards?v&s=index
+
+GET _cluster/allocation/explain
+
+PUT demo_shards
+{ "settings": { "number_of_shards": 2, "number_of_replicas": 1 } }
+
+GET _cluster/health
+PUT demo_shards_single
+{
+  "settings": {
+    "number_of_shards": 2,
+    "number_of_replicas": 0
+  }
+}
+
+
+PUT demo_shards/_settings
+{ "index":{"number_of_replicas": 0}}
+
+
+GET _cat/shards?v&h=index,shard,prirep,store&s=store:desc
+
+DELETE demo_shards
 
 
 
