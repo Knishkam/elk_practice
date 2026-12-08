@@ -741,6 +741,58 @@ POST _aliases
 DELETE demo_v1,demo_v2
 
 
+PUT _snapshot/my_backup
+{
+  "type": "fs",
+  "settings": { "location": "/usr/share/elasticsearch/snapshots" }
+}
+
+GET _nodes/settings?filter_path=nodes.*.settings.path.repo
+
+
+GET _nodes/settings
+
+
+
+
+
+PUT _snapshot/my_backup
+{
+  "type": "fs",
+  "settings": { "location": "/usr/share/elasticsearch/snapshots" }
+}
+
+
+POST demo_backup/_doc
+{
+  "level": "ERROR", "msg": "backup test 2"
+}
+
+POST demo_backup/_doc
+{
+  "level": "ERROR", "msg": "backup test 1"
+}
+
+
+
+
+GET _snapshot/my_backup/_all
+
+
+DELETE demo_backup
+
+POST _snapshot/my_backup/snap_1/_restore
+{ "indices": "demo_backup" }
+
+POST _snapshot/my_backup/snap_1/_restore
+{"indices": "demo_backup"}
+
+GET demo_backup/_search
+
+
+
+
+
 
 
 
