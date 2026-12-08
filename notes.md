@@ -119,3 +119,42 @@ Merging & Overrides: Multiple component templates in composed_of are merged toge
 
 Priority: priority belongs on the Index Template (not on individual component templates) and determines which matching index template takes precedence when a new index matches multiple templates.
 
+## 17. Elasticsearch Cluster Basics
+
+### Core Architecture
+* **Cluster:** A collection of one or more nodes (servers/containers) working together to store and search all data.
+* **Node:** A single running instance of Elasticsearch that participates in the cluster.
+* **Index:** A logical namespace where related documents are stored (similar to a database table).
+* **Primary Shard:** A physical partition of an index that holds the original data. Every write operation goes to the primary shard first.
+* **Replica Shard:** An exact copy of a primary shard used for high availability (failover) and scaling read/search requests.
+
+---
+
+### Why Cluster Health Turns Yellow on a Single Node
+* **Rule:** Elasticsearch **never** places a primary shard and its replica shard on the same node (otherwise, if that node crashes, both copies are lost).
+* **Single-Node Behavior:** By default, a new index creates `1 primary` and `1 replica` shard. On a 1-node setup, the primary shard starts (`STARTED`), while the replica remains `UNASSIGNED` because there is no second node.
+* **Health Statuses:**
+  * `Green`: All primary and replica shards are assigned.
+  * `Yellow`: All primary shards are assigned, but one or more replica shards are unassigned (data is safe, but no failover).
+  * `Red`: One or more primary shards are unassigned (some data is unavailable).
+* **Fix for Dev/Single Node:** Set `number_of_replicas` to `0` so no unassigned shards remain.
+
+---
+
+### Useful Cluster Inspection Commands
+* `GET _cluster/health` — Checks overall status (`green`/`yellow`/`red`), node count, and unassigned shard count.
+* `GET _cat/nodes?v` — Lists active nodes along with their assigned roles (`node.role`).
+* `GET _cat/indices?v&s=index` — Lists all indices, health, shard counts, and storage size.
+* `GET _cat/shards?v&s=index` — Shows every shard's type (`p` = primary, `r` = replica) and state (`STARTED` or `UNASSIGNED`).
+* `GET _cluster/allocation/explain` — Explains the exact reason why a shard is unassigned.
+
+---
+
+### Shard Sizing & Node Roles
+* **Shard Sizing Rule of Thumb:** Aim for **10 GB to 50 GB** per shard in production. Too many tiny shards waste memory and slow down cluster metadata; overly large shards take a long time to recover.
+* **Node Roles:** In large clusters, tasks are split across dedicated nodes:
+  * **Master (`m`):** Manages cluster state, index creation/deletion, and shard allocation.
+  * **Data (`d`):** Stores shards and handles CRUD/search operations.
+  * **Ingest (`i`):** Executes ingest pipelines before indexing documents.
+  * **Coordinating:** Routes incoming search/bulk requests and merges results from data nodes.
+
