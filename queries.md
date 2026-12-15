@@ -968,9 +968,25 @@ GET app_logs/_search
   }
 }
   
+GET logstash_app_logs/_search
+{
+  "query": {
+    "prefix": {
+      "service": "pay"}
+    }
+}
 
-
-
+PREFIX and WILD CARD 
+GET logstash_app_logs/_search
+{
+  "query": {
+    "wildcard": {
+      "service": "*ment"
+      }
+    }
+  }
+  
+GET logstash_app_logs/_search
 
 
 
