@@ -864,7 +864,110 @@ PUT _index_template/cmp_demo_template
   "composed_of": ["cmp_common_mappings", "cmp_small_settings"],
   "priority": 200
 }
+GET logstash_app_logs/_search
+{
+  "query": {
+    "prefix": {
+      "service": "pay"}
+    }
+}
 
+
+GET logstash_app_logs/_search
+{
+  "query": {
+    "wildcard": {
+      "service": "*ment"
+      }
+    }
+  }
+  
+1. Fuzzy Query (Typo / Spelling Tolerant Search)
+JSON
+GET logstash_app_logs/_search
+{
+  "query": {
+    "fuzzy": {
+      "service": {
+        "value": "payment",
+        "fuzziness": "auto"
+      }
+    }
+  }
+}
+2. IDs Query (Document ID Search)
+JSON
+GET app_logs/_search
+{
+  "query": {
+    "ids": {
+      "values": [
+        "ozAzP6EBvumEHXzN3S39"
+      ]
+    }
+  }
+}
+3. Constant Score Query (Fixed Boosted Score with Filter)
+JSON
+GET app_logs/_search
+{
+  "query": {
+    "constant_score": {
+      "filter": {
+        "term": {
+          "level": "ERROR"
+        }
+      },
+      "boost": 1.2
+    }
+  }
+}
+4. Disjunction Max (dis_max) Query (OR Match with Tie Breaker & Boost)
+JSON
+GET app_logs/_search
+{
+  "query": {
+    "dis_max": {
+      "tie_breaker": 0.7,
+      "boost": 1.2,
+      "queries": [
+        {
+          "match": {
+            "message": "saved"
+          }
+        },
+        {
+          "term": {
+            "service": "payment"
+          }
+        }
+      ]
+    }
+  }
+}
+5. Bool Query with must (AND Match in Same Document)
+JSON
+GET app_logs/_search
+{
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "match": {
+            "message": "saved"
+          }
+        },
+        {
+          "term": {
+            "service": "payment"
+          }
+        }
+      ],
+      "boost": 1.2
+    }
+  }
+}
+  
 
 
 
