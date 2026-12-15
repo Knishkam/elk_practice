@@ -157,4 +157,18 @@ Priority: priority belongs on the Index Template (not on individual component te
   * **Data (`d`):** Stores shards and handles CRUD/search operations.
   * **Ingest (`i`):** Executes ingest pipelines before indexing documents.
   * **Coordinating:** Routes incoming search/bulk requests and merges results from data nodes.
+ 
+  * Prefix Query: Searches for documents where a field starts with the given text prefix (e.g., matching values beginning with a specific string).
+
+Wildcard Query: Matches field values using * (any characters) or ? (single character) pattern wildcards when exact terms aren't known.
+
+Fuzzy Query: Finds matching terms despite minor spelling mistakes or typos using character edit distance (fuzziness: "auto" scales allowed edits by word length).
+
+Query String Query: Parses boolean/fielded search expressions (like AND, OR, and field:value) in a single text query string.
+
+IDs Query: Fetches documents directly by matching one or more specific document _id values from an index.
+
+Constant Score Query: Wraps a filter or query so matching documents receive a fixed/constant score (optionally multiplied by boost) instead of relevance scoring.
+
+Dis Max (dis_max) Query: Runs multiple sub-queries and scores documents primarily by the highest-scoring sub-query, optionally adding a fraction (tie_breaker) of other matching sub-queries' scores.
 
